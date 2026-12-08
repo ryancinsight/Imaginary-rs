@@ -10,6 +10,7 @@ use ab_glyph::{FontRef, PxScale};
 use image::{DynamicImage, GenericImageView, Rgba};
 use imageproc::drawing::{draw_text_mut, text_size};
 use once_cell::sync::Lazy;
+use rayon::prelude::*;
 
 static FONT: Lazy<Option<FontRef<'static>>> = Lazy::new(|| {
     let font_data = include_bytes!(concat!(
@@ -155,9 +156,9 @@ fn apply_watermark(
 
     // Apply opacity
     if params.opacity < 1.0 {
-        for pixel in watermark.pixels_mut() {
+        watermark.par_chunks_mut(4).for_each(|pixel| {
             pixel[3] = (pixel[3] as f32 * params.opacity) as u8;
-        }
+        });
     }
 
     // Calculate position
@@ -335,11 +336,8 @@ mod tests {
     #[test]
     fn test_apply_watermark_center() {
         let img = create_test_image(200, 100);
-        let watermark = DynamicImage::ImageRgba8(ImageBuffer::from_pixel(
-            50,
-            50,
-            Rgba([255, 255, 255, 255]),
-        ));
+        let watermark =
+            DynamicImage::ImageRgba8(ImageBuffer::from_pixel(50, 50, Rgba([255, 255, 255, 255])));
         let params = WatermarkImageParams {
             watermark_url: "http://example.com/wm.png".to_string(),
             opacity: 0.5,
@@ -382,11 +380,8 @@ mod tests {
     #[test]
     fn test_apply_watermark_offset() {
         let img = create_test_image(200, 100);
-        let watermark = DynamicImage::ImageRgba8(ImageBuffer::from_pixel(
-            20,
-            20,
-            Rgba([255, 255, 255, 255]),
-        ));
+        let watermark =
+            DynamicImage::ImageRgba8(ImageBuffer::from_pixel(20, 20, Rgba([255, 255, 255, 255])));
         let params = WatermarkImageParams {
             watermark_url: "http://example.com/wm.png".to_string(),
             opacity: 1.0,

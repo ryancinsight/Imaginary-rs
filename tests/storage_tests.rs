@@ -1,4 +1,4 @@
-use imaginary::storage::{get_cached_result, cache_result};
+use imaginary::storage::{cache_result, get_cached_result};
 use std::path::PathBuf;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 use tokio::fs;
@@ -15,7 +15,10 @@ async fn test_cache_performance() {
     }
 
     // Create unique content to ensure unique hash
-    let unique_id = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+    let unique_id = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
     let image_content = format!("fake image content {}", unique_id);
 
     if !test_dir.exists() {
@@ -37,7 +40,7 @@ async fn test_cache_performance() {
 
     // 1. Measure Cache Miss (Baseline)
     let start = Instant::now();
-    let result = get_cached_result(image_path.clone(), operation, params);
+    let result = get_cached_result(image_path.clone(), operation, params).await;
     let duration_miss = start.elapsed();
     println!("Cache Miss Duration: {:?}", duration_miss);
     assert!(result.is_none(), "Expected cache miss initially");
@@ -47,7 +50,7 @@ async fn test_cache_performance() {
 
     // 3. Measure Cache Hit
     let start = Instant::now();
-    let result = get_cached_result(image_path.clone(), operation, params);
+    let result = get_cached_result(image_path.clone(), operation, params).await;
     let duration_hit = start.elapsed();
     println!("Cache Hit Duration: {:?}", duration_hit);
 
