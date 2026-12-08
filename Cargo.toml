@@ -163,3 +163,7 @@ path = "src/lib.rs"
 [[bench]]
 name = "hashing_bench"
 harness = false
+
+[[bench]]
+name = "bytes_allocation"
+harness = false
